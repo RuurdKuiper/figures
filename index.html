@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Figure Library</title>
+    <link rel="stylesheet" href="assets/figure.css" />
+    <script src="manifest.js"></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="fig-header">
+        <h1>Figure Library</h1>
+        <p class="lead">
+          Interactive, web-native figures for teaching. Built with Plotly.js.
+          Each figure is a self-contained page you can open, share, or embed in
+          an <code>&lt;iframe&gt;</code>.
+        </p>
+      </header>
+
+      <div id="gallery"></div>
+    </main>
+
+    <script>
+      const manifest = window.FIGURE_MANIFEST;
+      const root = document.getElementById("gallery");
+
+      if (!manifest || !manifest.count) {
+        root.innerHTML =
+          '<p class="note">No figures indexed yet. Run <code>npm run build</code>.</p>';
+      } else {
+        for (const group of manifest.subjects) {
+          const h = document.createElement("h2");
+          h.className = "subject";
+          h.textContent = group.subject;
+          root.appendChild(h);
+
+          const grid = document.createElement("div");
+          grid.className = "gallery-grid";
+          for (const fig of group.figures) {
+            const a = document.createElement("a");
+            a.className = "card";
+            a.href = fig.path;
+            a.innerHTML =
+              `<h3>${fig.title}</h3>` +
+              `<p>${fig.description || ""}</p>` +
+              `<span class="tag">open figure →</span>`;
+            grid.appendChild(a);
+          }
+          root.appendChild(grid);
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+# The figures are web-native (Plotly.js) and the bundled data-processing script
+# uses only the Python standard library, so nothing here is required to build
+# the site.
+#
+# These are optional, for heavier data processing / generating new datasets:
+# scikit-learn>=1.4
+# pandas>=2.2
+# numpy>=1.26

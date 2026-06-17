@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Iris 3D — Unsupervised Clustering</title>
+
+    <meta name="figure-title" content="Iris in 3D" />
+    <meta
+      name="figure-description"
+      content="A rotatable 3D scatter of 150 iris flowers across any three measurements. No species labels — drag to find the clusters from every angle."
+    />
+    <meta name="figure-subject" content="ML / Unsupervised learning / Clustering" />
+
+    <link rel="stylesheet" href="../../../../assets/figure.css" />
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+    <script src="../../../../assets/iris-data.js"></script>
+  </head>
+  <body>
+    <main class="page">
+      <nav class="crumbs">
+        <a href="../../../../index.html">Figure library</a> · ML · Unsupervised
+        learning · Clustering
+      </nav>
+
+      <header class="fig-header">
+        <h1>Iris in three dimensions</h1>
+        <p class="lead">
+          Three measurements per flower in a rotatable cloud. Every point is the
+          same colour — the species is unknown. Drag to rotate, scroll to zoom,
+          and watch how the groups separate (or merge) depending on your
+          viewpoint.
+        </p>
+      </header>
+
+      <div class="controls">
+        <label>
+          X axis
+          <select id="xfeature"></select>
+        </label>
+        <label>
+          Y axis
+          <select id="yfeature"></select>
+        </label>
+        <label>
+          Z axis
+          <select id="zfeature"></select>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="colorby" />
+          Colour by species
+        </label>
+      </div>
+
+      <div id="plot" class="plot"></div>
+
+      <p class="note">
+        With three features at once, one small group breaks cleanly away while
+        the rest stay entangled — a good intuition for why algorithms like
+        k-means can find some clusters easily and struggle with others.
+      </p>
+    </main>
+
+    <script src="../../../../assets/figure.js"></script>
+    <script>
+      const F = window.FigureLib;
+      const xSel = document.getElementById("xfeature");
+      const ySel = document.getElementById("yfeature");
+      const zSel = document.getElementById("zfeature");
+      const colorby = document.getElementById("colorby");
+      F.fillFeatureSelect(xSel, "petal_length");
+      F.fillFeatureSelect(ySel, "petal_width");
+      F.fillFeatureSelect(zSel, "sepal_length");
+
+      function render() {
+        const x = xSel.value;
+        const y = ySel.value;
+        const z = zSel.value;
+        const traces = F.buildTraces({
+          type: "scatter3d",
+          coords: { x: F.column(x), y: F.column(y), z: F.column(z) },
+          markerSize: 4,
+          opacity: 0.8,
+          colorBySpecies: colorby.checked,
+          hover:
+            `<br>${F.featureLabel(x)}: %{x}` +
+            `<br>${F.featureLabel(y)}: %{y}` +
+            `<br>${F.featureLabel(z)}: %{z}`,
+        });
+
+        const layout = F.darkLayout({
+          showlegend: colorby.checked,
+          margin: { l: 0, r: 0, t: 0, b: 0 },
+          scene: {
+            xaxis: Object.assign(F.axis(), {
+              title: F.featureLabel(x),
+              backgroundcolor: "#171a23",
+              showbackground: true,
+            }),
+            yaxis: Object.assign(F.axis(), {
+              title: F.featureLabel(y),
+              backgroundcolor: "#171a23",
+              showbackground: true,
+            }),
+            zaxis: Object.assign(F.axis(), {
+              title: F.featureLabel(z),
+              backgroundcolor: "#171a23",
+              showbackground: true,
+            }),
+          },
+        });
+
+        Plotly.react("plot", traces, layout, F.CONFIG);
+      }
+
+      xSel.addEventListener("change", render);
+      ySel.addEventListener("change", render);
+      zSel.addEventListener("change", render);
+      colorby.addEventListener("change", render);
+      render();
+    </script>
+  </body>
+</html>

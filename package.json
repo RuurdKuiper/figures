@@ -1,0 +1,14 @@
+{
+  "name": "figures",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A web-native library of scientific/explanatory figures, rendered with Plotly.js and served via GitHub Pages.",
+  "type": "module",
+  "scripts": {
+    "data": "python3 scripts/generate_iris_data.py",
+    "manifest": "node scripts/build_manifest.mjs",
+    "build": "npm run manifest",
+    "serve": "npx --yes http-server . -p 8080 -c-1 -o"
+  },
+  "license": "MIT"
+}

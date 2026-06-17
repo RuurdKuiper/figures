@@ -1,0 +1,34 @@
+{
+  "count": 4,
+  "subjects": [
+    {
+      "subject": "ML / Unsupervised learning / Clustering",
+      "figures": [
+        {
+          "title": "Iris in 1D",
+          "description": "A single measurement of 150 iris flowers, shown as a strip plot. No species labels — look for gaps that hint at clusters.",
+          "subject": "ML / Unsupervised learning / Clustering",
+          "path": "figures/ml/unsupervised-learning/clustering/iris-1d.html"
+        },
+        {
+          "title": "Iris in 2D",
+          "description": "A scatter of 150 iris flowers across any two measurements. No species labels — the clusters are for you (or an algorithm) to find.",
+          "subject": "ML / Unsupervised learning / Clustering",
+          "path": "figures/ml/unsupervised-learning/clustering/iris-2d.html"
+        },
+        {
+          "title": "Iris in 3D",
+          "description": "A rotatable 3D scatter of 150 iris flowers across any three measurements. No species labels — drag to find the clusters from every angle.",
+          "subject": "ML / Unsupervised learning / Clustering",
+          "path": "figures/ml/unsupervised-learning/clustering/iris-3d.html"
+        },
+        {
+          "title": "Iris in 1D, 2D & 3D",
+          "description": "All three views of the iris flowers on one page, driven by shared X/Y/Z dropdowns. See how adding dimensions makes the clusters easier to separate.",
+          "subject": "ML / Unsupervised learning / Clustering",
+          "path": "figures/ml/unsupervised-learning/clustering/iris-combined.html"
+        }
+      ]
+    }
+  ]
+}

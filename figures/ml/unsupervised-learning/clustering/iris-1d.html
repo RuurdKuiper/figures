@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Iris 1D — Unsupervised Clustering</title>
+
+    <!-- Metadata read by scripts/build_manifest.mjs for the gallery -->
+    <meta name="figure-title" content="Iris in 1D" />
+    <meta
+      name="figure-description"
+      content="A single measurement of 150 iris flowers, shown as a strip plot. No species labels — look for gaps that hint at clusters."
+    />
+    <meta name="figure-subject" content="ML / Unsupervised learning / Clustering" />
+
+    <link rel="stylesheet" href="../../../../assets/figure.css" />
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+    <script src="../../../../assets/iris-data.js"></script>
+  </head>
+  <body>
+    <main class="page">
+      <nav class="crumbs">
+        <a href="../../../../index.html">Figure library</a> · ML · Unsupervised
+        learning · Clustering
+      </nav>
+
+      <header class="fig-header">
+        <h1>Iris in one dimension</h1>
+        <p class="lead">
+          Each point is one of 150 iris flowers, placed by a single measurement
+          (vertical jitter is only there to keep points from overlapping). The
+          species is unknown — can you spot separable groups from one feature
+          alone?
+        </p>
+      </header>
+
+      <div class="controls">
+        <label>
+          Feature
+          <select id="feature"></select>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="colorby" />
+          Colour by species
+        </label>
+      </div>
+
+      <div id="plot" class="plot"></div>
+
+      <p class="note">
+        Try <em>petal length</em> — a clear gap appears, suggesting at least two
+        groups. <em>Sepal width</em>, by contrast, looks like one blob. One
+        dimension is rarely enough to separate every cluster.
+      </p>
+    </main>
+
+    <script src="../../../../assets/figure.js"></script>
+    <script>
+      const F = window.FigureLib;
+      const select = document.getElementById("feature");
+      const colorby = document.getElementById("colorby");
+      F.fillFeatureSelect(select, "petal_length");
+
+      // Stable per-point jitter so the picture doesn't jump when switching feature.
+      const jitter = F.IRIS.data.map(() => (Math.random() - 0.5) * 0.8);
+
+      function render() {
+        const feature = select.value;
+        const traces = F.buildTraces({
+          type: "scatter",
+          coords: { x: F.column(feature), y: jitter },
+          markerSize: 9,
+          opacity: 0.65,
+          colorBySpecies: colorby.checked,
+          hover: `<br>${F.featureLabel(feature)}: %{x}`,
+        });
+
+        const layout = F.darkLayout({
+          showlegend: colorby.checked,
+          xaxis: Object.assign(F.axis(), { title: F.featureLabel(feature) }),
+          yaxis: Object.assign(F.axis(), {
+            visible: false,
+            range: [-1, 1],
+            fixedrange: true,
+          }),
+        });
+
+        Plotly.react("plot", traces, layout, F.CONFIG);
+      }
+
+      select.addEventListener("change", render);
+      colorby.addEventListener("change", render);
+      render();
+    </script>
+  </body>
+</html>
