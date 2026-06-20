@@ -78,7 +78,7 @@
 
     <script src="../../../../assets/figure.js"></script>
     <script>
-      const F = window.FigureLib;
+      const F = window.FigureLib.create(window.IRIS_DATA);
       const xSel = document.getElementById("xfeature");
       const ySel = document.getElementById("yfeature");
       const zSel = document.getElementById("zfeature");
@@ -88,7 +88,7 @@
       F.fillFeatureSelect(zSel, "sepal_length");
 
       // Stable per-point jitter for the 1D strip plot.
-      const jitter = F.IRIS.data.map(() => (Math.random() - 0.5) * 0.8);
+      const jitter = F.rows.map(() => (Math.random() - 0.5) * 0.8);
 
       // Horizontal legend across the top so it fits the smaller plots.
       const legend = { orientation: "h", y: 1.08, x: 0, font: { size: 10 } };
@@ -105,7 +105,7 @@
           coords: { x: F.column(x), y: jitter },
           markerSize: 8,
           opacity: 0.65,
-          colorBySpecies: colored,
+          colorByClass: colored,
           hover: `<br>${F.featureLabel(x)}: %{x}`,
         });
         const layout1d = F.darkLayout({
@@ -127,7 +127,7 @@
           coords: { x: F.column(x), y: F.column(y) },
           markerSize: 8,
           opacity: 0.7,
-          colorBySpecies: colored,
+          colorByClass: colored,
           hover:
             `<br>${F.featureLabel(x)}: %{x}` +
             `<br>${F.featureLabel(y)}: %{y}`,
@@ -147,7 +147,7 @@
           coords: { x: F.column(x), y: F.column(y), z: F.column(z) },
           markerSize: 4,
           opacity: 0.8,
-          colorBySpecies: colored,
+          colorByClass: colored,
           hover:
             `<br>${F.featureLabel(x)}: %{x}` +
             `<br>${F.featureLabel(y)}: %{y}` +

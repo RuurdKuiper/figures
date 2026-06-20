@@ -7,7 +7,24 @@
     "petal_length",
     "petal_width"
   ],
-  "units": "centimeters",
+  "labels": {
+    "sepal_length": "Sepal length (cm)",
+    "sepal_width": "Sepal width (cm)",
+    "petal_length": "Petal length (cm)",
+    "petal_width": "Petal width (cm)"
+  },
+  "label_field": "species",
+  "label_name": "species",
+  "classes": [
+    "setosa",
+    "versicolor",
+    "virginica"
+  ],
+  "palette": {
+    "setosa": "#4e79a7",
+    "versicolor": "#f28e2b",
+    "virginica": "#59a14f"
+  },
   "n_samples": 150,
   "data": [
     {

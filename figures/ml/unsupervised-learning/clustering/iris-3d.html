@@ -63,7 +63,7 @@
 
     <script src="../../../../assets/figure.js"></script>
     <script>
-      const F = window.FigureLib;
+      const F = window.FigureLib.create(window.IRIS_DATA);
       const xSel = document.getElementById("xfeature");
       const ySel = document.getElementById("yfeature");
       const zSel = document.getElementById("zfeature");
@@ -81,7 +81,7 @@
           coords: { x: F.column(x), y: F.column(y), z: F.column(z) },
           markerSize: 4,
           opacity: 0.8,
-          colorBySpecies: colorby.checked,
+          colorByClass: colorby.checked,
           hover:
             `<br>${F.featureLabel(x)}: %{x}` +
             `<br>${F.featureLabel(y)}: %{y}` +

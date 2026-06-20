@@ -1,119 +1,46 @@
-/* Shared helpers for the iris clustering figures.
- * Expects window.IRIS_DATA (from assets/iris-data.js) and Plotly to be loaded.
+/* Shared helpers for the clustering figures.
  *
- * Everything here renders the data WITHOUT the species label: the point of the
- * unsupervised-clustering figures is that the classification is unknown, so all
- * points share one neutral colour and the viewer has to find structure by eye.
+ * FigureLib.create(DATA) returns a small helper bound to one dataset, so the
+ * same figure code works for any dataset that follows the payload shape emitted
+ * by the scripts/generate_*.py scripts:
+ *
+ *   {
+ *     features:    ["age", "systolic_bp", ...],
+ *     labels:      { age: "Age (years)", ... },   // optional display labels
+ *     label_field: "subgroup",                    // property holding the class
+ *     label_name:  "subgroup",                    // word used in UI / hover
+ *     classes:     ["Low risk", ...],             // class order (optional)
+ *     palette:     { "Low risk": "#4e79a7", ... },// class colours (optional)
+ *     data:        [ { age: 35, ..., subgroup: "Low risk" }, ... ]
+ *   }
+ *
+ * By default every point is drawn in one neutral colour: the point of the
+ * unsupervised-clustering figures is that the class is unknown, so clusters
+ * must be found by eye. The "colour by ..." toggle reveals the true classes.
  */
 (function (global) {
   "use strict";
-
-  const IRIS = global.IRIS_DATA;
-  if (!IRIS) {
-    throw new Error("iris-data.js must be loaded before figure.js");
-  }
-
-  // Pretty axis labels, e.g. sepal_length -> "Sepal length (cm)".
-  function featureLabel(key) {
-    const words = key.replace(/_/g, " ");
-    const cap = words.charAt(0).toUpperCase() + words.slice(1);
-    return `${cap} (cm)`;
-  }
-
-  // Extract one feature column as an array of numbers.
-  function column(key) {
-    return IRIS.data.map((row) => row[key]);
-  }
 
   // Neutral marker: identical colour for every point => clusters must be
   // discovered, not read off a legend.
   const NEUTRAL = "#6ea8fe";
 
-  // Colours used only when the "colour by species" toggle is on — i.e. to
-  // reveal the ground-truth labels after students have guessed the clusters.
-  // Colour-blind-friendly and high-contrast on the dark background.
-  const SPECIES_COLORS = {
-    setosa: "#4e79a7",
-    versicolor: "#f28e2b",
-    virginica: "#59a14f",
-  };
-
-  function speciesColor(species) {
-    return SPECIES_COLORS[species] || NEUTRAL;
-  }
-
-  /**
-   * Build Plotly traces for a 1D/2D/3D scatter, optionally split by species.
-   *
-   * opts:
-   *   type            "scatter" | "scatter3d"
-   *   coords          { x:[], y:[], z?:[] } parallel arrays, one per flower
-   *   markerSize      number
-   *   opacity         number
-   *   colorBySpecies  boolean — true => one trace per species with a legend;
-   *                   false => a single neutral trace (clusters unknown).
-   *   hover           coordinate part of the hovertemplate, e.g.
-   *                   "<br>Petal length (cm): %{x}"
-   */
-  function buildTraces(opts) {
-    const { type, coords, markerSize, opacity, colorBySpecies, hover } = opts;
-    const is3d = !!coords.z;
-    const labels = IRIS.data.map((_, i) => `flower #${i + 1}`);
-
-    function makeTrace(indices, name, color) {
-      const trace = {
-        type,
-        mode: "markers",
-        x: indices.map((i) => coords.x[i]),
-        y: indices.map((i) => coords.y[i]),
-        marker: { size: markerSize, color, opacity, line: { width: 0 } },
-        text: indices.map((i) =>
-          name ? `${labels[i]}<br>species: ${IRIS.data[i].species}` : labels[i]
-        ),
-        hovertemplate: `%{text}${hover}<extra></extra>`,
-        name: name || "flowers",
-        showlegend: Boolean(name),
-      };
-      if (is3d) trace.z = indices.map((i) => coords.z[i]);
-      return trace;
-    }
-
-    if (!colorBySpecies) {
-      const all = coords.x.map((_, i) => i);
-      return [makeTrace(all, null, NEUTRAL)];
-    }
-
-    // Group indices by species, preserving first-seen order.
-    const order = [];
-    const groups = {};
-    IRIS.data.forEach((row, i) => {
-      if (!groups[row.species]) {
-        groups[row.species] = [];
-        order.push(row.species);
-      }
-      groups[row.species].push(i);
-    });
-    return order.map((sp) => makeTrace(groups[sp], sp, speciesColor(sp)));
-  }
+  // Fallback palette (colour-blind-friendly) when a dataset has no palette.
+  const DEFAULT_PALETTE = [
+    "#4e79a7",
+    "#f28e2b",
+    "#59a14f",
+    "#e15759",
+    "#76b7b2",
+    "#edc948",
+    "#b07aa1",
+  ];
 
   const FONT = {
     family:
       '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
     color: "#e6e8ee",
   };
-
-  // Dark layout matching figure.css. Pass overrides to merge in (shallow).
-  function darkLayout(extra) {
-    const base = {
-      paper_bgcolor: "rgba(0,0,0,0)",
-      plot_bgcolor: "rgba(0,0,0,0)",
-      font: FONT,
-      margin: { l: 60, r: 20, t: 20, b: 55 },
-      showlegend: false,
-      hoverlabel: { bgcolor: "#171a23", bordercolor: "#262b38" },
-    };
-    return Object.assign(base, extra || {});
-  }
 
   const AXIS = {
     gridcolor: "#262b38",
@@ -123,7 +50,6 @@
     color: "#9aa3b2",
   };
 
-  // Plotly mode-bar / responsiveness config shared by every figure.
   const CONFIG = {
     responsive: true,
     displaylogo: false,
@@ -131,26 +57,128 @@
     toImageButtonOptions: { format: "png", scale: 2 },
   };
 
-  global.FigureLib = {
-    IRIS,
-    featureLabel,
-    column,
-    darkLayout,
-    axis: () => Object.assign({}, AXIS),
-    NEUTRAL,
-    SPECIES_COLORS,
-    speciesColor,
-    buildTraces,
-    CONFIG,
-    // Populate a <select> with the feature options and select a default.
-    fillFeatureSelect(select, selectedKey) {
-      IRIS.features.forEach((key) => {
+  function prettify(key) {
+    const words = key.replace(/_/g, " ");
+    return words.charAt(0).toUpperCase() + words.slice(1);
+  }
+
+  function create(DATA) {
+    if (!DATA) throw new Error("FigureLib.create needs a dataset object");
+
+    const labelField = DATA.label_field || "species";
+    const labelName = DATA.label_name || labelField;
+    const palette = DATA.palette || {};
+
+    // Class order: explicit, else first-seen in the data.
+    let classes = DATA.classes;
+    if (!classes) {
+      classes = [];
+      DATA.data.forEach((row) => {
+        const c = row[labelField];
+        if (c != null && !classes.includes(c)) classes.push(c);
+      });
+    }
+
+    function featureLabel(key) {
+      return (DATA.labels && DATA.labels[key]) || prettify(key);
+    }
+
+    function column(key) {
+      return DATA.data.map((row) => row[key]);
+    }
+
+    function classColor(cls) {
+      if (palette[cls]) return palette[cls];
+      const i = classes.indexOf(cls);
+      return DEFAULT_PALETTE[(i < 0 ? 0 : i) % DEFAULT_PALETTE.length];
+    }
+
+    function darkLayout(extra) {
+      const base = {
+        paper_bgcolor: "rgba(0,0,0,0)",
+        plot_bgcolor: "rgba(0,0,0,0)",
+        font: FONT,
+        margin: { l: 60, r: 20, t: 20, b: 55 },
+        showlegend: false,
+        hoverlabel: { bgcolor: "#171a23", bordercolor: "#262b38" },
+      };
+      return Object.assign(base, extra || {});
+    }
+
+    /**
+     * Build Plotly traces for a 1D/2D/3D scatter, optionally split by class.
+     *   type            "scatter" | "scatter3d"
+     *   coords          { x:[], y:[], z?:[] } parallel arrays
+     *   markerSize, opacity
+     *   colorByClass    true => one trace per class + legend; false => neutral
+     *   hover           coordinate part of the hovertemplate
+     */
+    function buildTraces(opts) {
+      const { type, coords, markerSize, opacity, colorByClass, hover } = opts;
+      const is3d = !!coords.z;
+      const ids = DATA.data.map((_, i) => `#${i + 1}`);
+
+      function makeTrace(indices, name, color) {
+        const trace = {
+          type,
+          mode: "markers",
+          x: indices.map((i) => coords.x[i]),
+          y: indices.map((i) => coords.y[i]),
+          marker: { size: markerSize, color, opacity, line: { width: 0 } },
+          text: indices.map((i) =>
+            name
+              ? `${ids[i]}<br>${labelName}: ${DATA.data[i][labelField]}`
+              : ids[i]
+          ),
+          hovertemplate: `%{text}${hover}<extra></extra>`,
+          name: name || "samples",
+          showlegend: Boolean(name),
+        };
+        if (is3d) trace.z = indices.map((i) => coords.z[i]);
+        return trace;
+      }
+
+      if (!colorByClass) {
+        const all = coords.x.map((_, i) => i);
+        return [makeTrace(all, null, NEUTRAL)];
+      }
+
+      const groups = {};
+      DATA.data.forEach((row, i) => {
+        (groups[row[labelField]] ||= []).push(i);
+      });
+      return classes
+        .filter((c) => groups[c])
+        .map((c) => makeTrace(groups[c], c, classColor(c)));
+    }
+
+    function fillFeatureSelect(select, selectedKey) {
+      DATA.features.forEach((key) => {
         const opt = document.createElement("option");
         opt.value = key;
         opt.textContent = featureLabel(key);
         if (key === selectedKey) opt.selected = true;
         select.appendChild(opt);
       });
-    },
-  };
+    }
+
+    return {
+      DATA,
+      rows: DATA.data,
+      features: DATA.features,
+      classes,
+      labelName,
+      featureLabel,
+      column,
+      classColor,
+      darkLayout,
+      axis: () => Object.assign({}, AXIS),
+      NEUTRAL,
+      CONFIG,
+      buildTraces,
+      fillFeatureSelect,
+    };
+  }
+
+  global.FigureLib = { create, NEUTRAL, DEFAULT_PALETTE };
 })(window);

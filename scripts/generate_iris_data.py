@@ -41,6 +41,12 @@ FEATURE_MAP = {
 }
 
 
+def prettify(key: str) -> str:
+    """sepal_length -> 'Sepal length'."""
+    words = key.replace("_", " ")
+    return words[:1].upper() + words[1:]
+
+
 def main() -> None:
     rows: list[dict] = []
     with CSV_PATH.open(newline="") as fh:
@@ -56,6 +62,7 @@ def main() -> None:
             record["species"] = raw["class"].replace("Iris-", "")
             rows.append(record)
 
+    features = list(FEATURE_MAP.values())
     payload = {
         "name": "iris",
         "description": (
@@ -63,8 +70,17 @@ def main() -> None:
             "The 'species' label is included for reuse but is hidden in the "
             "unsupervised-clustering figures."
         ),
-        "features": list(FEATURE_MAP.values()),
-        "units": "centimeters",
+        "features": features,
+        # Display labels (all measurements are in centimeters).
+        "labels": {key: prettify(key) + " (cm)" for key in features},
+        "label_field": "species",
+        "label_name": "species",
+        "classes": ["setosa", "versicolor", "virginica"],
+        "palette": {
+            "setosa": "#4e79a7",
+            "versicolor": "#f28e2b",
+            "virginica": "#59a14f",
+        },
         "n_samples": len(rows),
         "data": rows,
     }

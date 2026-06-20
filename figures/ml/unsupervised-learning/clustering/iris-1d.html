@@ -56,13 +56,13 @@
 
     <script src="../../../../assets/figure.js"></script>
     <script>
-      const F = window.FigureLib;
+      const F = window.FigureLib.create(window.IRIS_DATA);
       const select = document.getElementById("feature");
       const colorby = document.getElementById("colorby");
       F.fillFeatureSelect(select, "petal_length");
 
       // Stable per-point jitter so the picture doesn't jump when switching feature.
-      const jitter = F.IRIS.data.map(() => (Math.random() - 0.5) * 0.8);
+      const jitter = F.rows.map(() => (Math.random() - 0.5) * 0.8);
 
       function render() {
         const feature = select.value;
@@ -71,7 +71,7 @@
           coords: { x: F.column(feature), y: jitter },
           markerSize: 9,
           opacity: 0.65,
-          colorBySpecies: colorby.checked,
+          colorByClass: colorby.checked,
           hover: `<br>${F.featureLabel(feature)}: %{x}`,
         });
 
